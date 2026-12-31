@@ -259,6 +259,79 @@ function Compare-ZipAppLauncher {
     }
 }
 
+function Compare-DistInfoRecord {
+    param(
+        [Parameter(Mandatory = $true)][string]$UpstreamPath,
+        [Parameter(Mandatory = $true)][string]$SignedPath
+    )
+
+    $upText = [System.IO.File]::ReadAllText($UpstreamPath, [System.Text.Encoding]::UTF8)
+    $sigText = [System.IO.File]::ReadAllText($SignedPath, [System.Text.Encoding]::UTF8)
+
+    $upLines = $upText -split "`n"
+    $sigLines = $sigText -split "`n"
+
+    if ($upLines.Count -ne $sigLines.Count) {
+        return [ordered]@{
+            allowed = $false
+            reason  = "RECORD line count mismatch: upstream=$($upLines.Count) vs signed=$($sigLines.Count)."
+        }
+    }
+
+    $directUrlPattern = '^(?<path>(?:[^,]*[\\/])?freefall-[^\\/]+\.dist-info[\\/]direct_url\.json),(?<hash>[^,]*),(?<size>[^,]*)$'
+    $directUrlDiffCount = 0
+
+    for ($i = 0; $i -lt $upLines.Count; $i++) {
+        $upLine = $upLines[$i]
+        $sigLine = $sigLines[$i]
+
+        if ([string]::Equals($upLine, $sigLine, [System.StringComparison]::Ordinal)) {
+            continue
+        }
+
+        if ($upLine.EndsWith("`r") -ne $sigLine.EndsWith("`r")) {
+            return [ordered]@{
+                allowed = $false
+                reason  = "RECORD line ending mismatch at line $($i + 1)."
+            }
+        }
+
+        $upTrimmed = $upLine.TrimEnd("`r")
+        $sigTrimmed = $sigLine.TrimEnd("`r")
+
+        $upMatch = [System.Text.RegularExpressions.Regex]::Match($upTrimmed, $directUrlPattern)
+        $sigMatch = [System.Text.RegularExpressions.Regex]::Match($sigTrimmed, $directUrlPattern)
+
+        if (-not $upMatch.Success -or -not $sigMatch.Success) {
+            return [ordered]@{
+                allowed = $false
+                reason  = "RECORD differs at line $($i + 1) on a non-direct_url.json entry."
+            }
+        }
+
+        if (-not [string]::Equals($upMatch.Groups["path"].Value, $sigMatch.Groups["path"].Value, [System.StringComparison]::Ordinal)) {
+            return [ordered]@{
+                allowed = $false
+                reason  = "RECORD direct_url.json entry path mismatch at line $($i + 1)."
+            }
+        }
+
+        $directUrlDiffCount++
+    }
+
+    if ($directUrlDiffCount -ne 1) {
+        return [ordered]@{
+            allowed = $false
+            reason  = "Expected exactly 1 direct_url.json diff in RECORD, found $directUrlDiffCount."
+        }
+    }
+
+    return [ordered]@{
+        allowed = $true
+        reason  = "RECORD differs solely on its direct_url.json entry; all other $($upLines.Count - 1) lines match byte-for-byte."
+    }
+}
+
 if (-not (Test-Path -LiteralPath $SignedMsi)) {
     throw "SignedMsi does not exist: $SignedMsi"
 }
@@ -344,6 +417,27 @@ try {
             continue
         }
 
+        if ($rel -cmatch '(^|/)freefall-[^/]+\.dist-info/RECORD$') {
+            $recordCheck = Compare-DistInfoRecord -UpstreamPath $upInfo.full_path -SignedPath $sigInfo.full_path
+            if ($recordCheck.allowed) {
+                $allowedDiffs += [ordered]@{
+                    path            = $rel
+                    classification  = "dist_info_direct_url_record"
+                    reason          = $recordCheck.reason
+                    upstream_sha256 = $upInfo.sha256
+                    signed_sha256   = $sigInfo.sha256
+                }
+                continue
+            }
+            $unexpectedDiffs += [ordered]@{
+                path            = $rel
+                reason          = $recordCheck.reason
+                upstream_sha256 = $upInfo.sha256
+                signed_sha256   = $sigInfo.sha256
+            }
+            continue
+        }
+
         $unexpectedDiffs += [ordered]@{
             path            = $rel
             reason          = "Unexpected content modification (upstream=$($upInfo.sha256), signed=$($sigInfo.sha256))."
@@ -370,10 +464,12 @@ try {
             allowed_diffs    = $allowedDiffs.Count
             unexpected_diffs = $unexpectedDiffs.Count
         }
+        total_files       = $signedFiles.Count
         added_files       = $addedFiles
         removed_files     = $removedFiles
         allowed_diffs     = $allowedDiffs
         unexpected_diffs  = $unexpectedDiffs
+        modified_files    = @($allowedDiffs + $unexpectedDiffs)
     }
 
     Write-Utf8NoBom -Path $OutJson -Content ($report | ConvertTo-Json -Depth 8)
