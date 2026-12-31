@@ -19,6 +19,7 @@ ACTION_PINS: dict[str, str] = {
 }
 
 REQUIRED_FILES: tuple[str, ...] = (
+    ".github/workflows/build-signed-msi.yml",
     "data/upstream-manifest.json",
     "data/evidence.json",
     "data/reviews.json",
@@ -144,10 +145,11 @@ def check_manifest_digest_shape(root: Path) -> dict[str, Any]:
 def check_workflow_action_pins(root: Path) -> dict[str, Any]:
     workflow_path = root / ".github/workflows/build-signed-msi.yml"
     if not workflow_path.is_file():
-        return _make_check(True, "Workflow file not present; pin check skipped", skipped=True)
+        return _make_check(False, "Required workflow file .github/workflows/build-signed-msi.yml is missing")
 
     try:
-        lines = workflow_path.read_text(encoding="utf-8").splitlines()
+        content = workflow_path.read_text(encoding="utf-8")
+        lines = content.splitlines()
     except OSError as exc:
         return _make_check(False, f"Failed to read workflow file: {exc}")
 
@@ -180,6 +182,57 @@ def check_workflow_action_pins(root: Path) -> dict[str, Any]:
     return _make_check(True, f"All {len(uses_refs)} workflow action references match pinned SHAs")
 
 
+def check_workflow_diag_guard(root: Path) -> dict[str, Any]:
+    workflow_path = root / ".github/workflows/build-signed-msi.yml"
+    if not workflow_path.is_file():
+        return _make_check(False, "Required workflow file .github/workflows/build-signed-msi.yml is missing")
+
+    try:
+        content = workflow_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        return _make_check(False, f"Failed to read workflow file: {exc}")
+
+    job_match = re.search(
+        r"(?ms)^  publish-build-failure-log:\n(.*?)(?=^  [a-zA-Z0-9_-]+:\n|\Z)",
+        content,
+    )
+    if not job_match:
+        return _make_check(False, "Missing publish-build-failure-log job in workflow")
+
+    job_body = job_match.group(1)
+    if_match = re.search(r"(?m)^    if:\s*(?:>-\n((?:      [^\n]+\n)+)|([^\n]+))", job_body)
+    if not if_match:
+        return _make_check(False, "Missing 'if:' condition on publish-build-failure-log job")
+
+    raw_if = if_match.group(1) if if_match.group(1) is not None else if_match.group(2)
+    normalized_if = " ".join(raw_if.split())
+
+    errors: list[str] = []
+    if re.search(r"\bgithub\.repository\b", normalized_if):
+        errors.append("publish-build-failure-log condition must not hardcode github.repository")
+    required_clauses = (
+        "always()",
+        "needs.build-and-sign-windows.result == 'failure'",
+        "github.ref == 'refs/heads/main'",
+        "github.event_name == 'push'",
+        "github.event_name == 'workflow_dispatch'",
+    )
+    for clause in required_clauses:
+        if clause not in normalized_if:
+            errors.append(f"Missing required guard clause: {clause}")
+
+    if "[REDACTED PRIVATE KEY]" not in job_body or "[REDACTED TOKEN]" not in job_body:
+        errors.append("publish-build-failure-log must redact private keys and tokens before pushing diag log")
+
+    if errors:
+        return _make_check(False, "; ".join(errors), errors=errors, condition=normalized_if)
+    return _make_check(
+        True,
+        "publish-build-failure-log enforces failure, main branch, and push/workflow_dispatch checks without a repo literal and redacts secrets",
+        condition=normalized_if,
+    )
+
+
 def check_json_data_file(root: Path, rel_path: str) -> dict[str, Any]:
     data, err = _load_json(root / rel_path)
     if err is not None:
@@ -209,6 +262,7 @@ def validate_inputs(root: Path) -> dict[str, Any]:
         "upstream_pins": check_upstream_pins(root),
         "manifest_digest_shape": check_manifest_digest_shape(root),
         "workflow_action_pins": check_workflow_action_pins(root),
+        "workflow_diag_guard": check_workflow_diag_guard(root),
         "data/evidence.json": check_json_data_file(root, "data/evidence.json"),
         "data/reviews.json": check_json_data_file(root, "data/reviews.json"),
         "symlinks": check_symlinks(root),

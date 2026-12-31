@@ -148,6 +148,126 @@ function Export-CertPem {
     Write-Utf8NoBom -Path $PemPath -Content $pemContent
 }
 
+function Get-CertPrivateKeyInfo {
+    param(
+        [Parameter(Mandatory = $true)][System.Security.Cryptography.X509Certificates.X509Certificate2]$Cert
+    )
+    $info = [ordered]@{
+        kind          = "unknown"
+        key_name      = $null
+        unique_name   = $null
+        provider_name = $null
+        machine_key   = $false
+    }
+    $rsa = $null
+    try {
+        $rsa = [System.Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPrivateKey($Cert)
+        if ($rsa -is [System.Security.Cryptography.RSACng]) {
+            $info.kind = "cng"
+            $info.key_name = $rsa.Key.KeyName
+            $info.unique_name = $rsa.Key.UniqueName
+            $info.provider_name = $rsa.Key.Provider.Provider
+            $info.machine_key = [bool]$rsa.Key.IsMachineKey
+        } elseif ($rsa -is [System.Security.Cryptography.RSACryptoServiceProvider]) {
+            $info.kind = "capi"
+            $info.key_name = $rsa.CspKeyContainerInfo.KeyContainerName
+            $info.unique_name = $rsa.CspKeyContainerInfo.UniqueKeyContainerName
+            $info.provider_name = $rsa.CspKeyContainerInfo.ProviderName
+            $info.machine_key = [bool]$rsa.CspKeyContainerInfo.MachineKeyStore
+        }
+    } finally {
+        if ($rsa) {
+            $rsa.Dispose()
+        }
+    }
+    return $info
+}
+
+function Test-PrivateKeyPresent {
+    param(
+        [Parameter(Mandatory = $true)]$KeyInfo
+    )
+    if ($KeyInfo.kind -eq "cng" -and $KeyInfo.key_name -and $KeyInfo.provider_name) {
+        $provider = [System.Security.Cryptography.CngProvider]::new($KeyInfo.provider_name)
+        $openOpts = if ($KeyInfo.machine_key) {
+            [System.Security.Cryptography.CngKeyOpenOptions]::MachineKey
+        } else {
+            [System.Security.Cryptography.CngKeyOpenOptions]::UserKey
+        }
+        if ([System.Security.Cryptography.CngKey]::Exists($KeyInfo.key_name, $provider, $openOpts)) {
+            return $true
+        }
+        if ($KeyInfo.unique_name -and $env:APPDATA) {
+            $cngDir = Join-Path $env:APPDATA "Microsoft\Crypto\Keys"
+            if (Test-Path -LiteralPath $cngDir) {
+                $matched = @(Get-ChildItem -Path $cngDir -Filter $KeyInfo.unique_name -File -Recurse -ErrorAction SilentlyContinue)
+                if ($matched.Count -gt 0) {
+                    return $true
+                }
+            }
+        }
+        return $false
+    }
+
+    if ($KeyInfo.kind -eq "capi" -and $KeyInfo.unique_name -and $env:APPDATA) {
+        $rsaDir = Join-Path $env:APPDATA "Microsoft\Crypto\RSA"
+        if (Test-Path -LiteralPath $rsaDir) {
+            $matched = @(Get-ChildItem -Path $rsaDir -Filter $KeyInfo.unique_name -File -Recurse -ErrorAction SilentlyContinue)
+            if ($matched.Count -gt 0) {
+                return $true
+            }
+        }
+        return $false
+    }
+
+    throw "SECURITY FAILURE: Unable to identify ephemeral private key container type ($($KeyInfo.kind)) for removal verification."
+}
+
+function Remove-CertPrivateKeyMaterial {
+    param(
+        [Parameter(Mandatory = $true)]$KeyInfo
+    )
+    if ($KeyInfo.kind -eq "cng" -and $KeyInfo.key_name -and $KeyInfo.provider_name) {
+        $provider = [System.Security.Cryptography.CngProvider]::new($KeyInfo.provider_name)
+        $openOpts = if ($KeyInfo.machine_key) {
+            [System.Security.Cryptography.CngKeyOpenOptions]::MachineKey
+        } else {
+            [System.Security.Cryptography.CngKeyOpenOptions]::UserKey
+        }
+        if ([System.Security.Cryptography.CngKey]::Exists($KeyInfo.key_name, $provider, $openOpts)) {
+            $cngKey = $null
+            try {
+                $cngKey = [System.Security.Cryptography.CngKey]::Open($KeyInfo.key_name, $provider, $openOpts)
+                $cngKey.Delete()
+            } catch {
+                $previousErrorActionPreference = $ErrorActionPreference
+                try {
+                    $ErrorActionPreference = 'Continue'
+                    & certutil -user -delkey -csp $KeyInfo.provider_name $KeyInfo.key_name 2>&1 | Out-Null
+                } finally {
+                    $ErrorActionPreference = $previousErrorActionPreference
+                }
+            } finally {
+                if ($cngKey) {
+                    $cngKey.Dispose()
+                }
+            }
+        }
+    } elseif ($KeyInfo.kind -eq "capi" -and $KeyInfo.key_name) {
+        $previousErrorActionPreference = $ErrorActionPreference
+        try {
+            $ErrorActionPreference = 'Continue'
+            if ($KeyInfo.provider_name) {
+                & certutil -user -delkey -csp $KeyInfo.provider_name $KeyInfo.key_name 2>&1 | Out-Null
+            } else {
+                & certutil -user -delkey $KeyInfo.key_name 2>&1 | Out-Null
+            }
+        } finally {
+            $ErrorActionPreference = $previousErrorActionPreference
+        }
+    }
+}
+
 if (-not (Test-Path -LiteralPath $UpstreamDir)) {
     throw "UpstreamDir does not exist: $UpstreamDir"
 }
@@ -262,7 +382,11 @@ if ($LASTEXITCODE -ne 0) {
 
 $certSubject = "CN=Freefall v$Version Self-Signed"
 $cert = $null
+$certKeyInfo = $null
 $privateKeyPurged = $false
+$buildSucceeded = $false
+$meta = $null
+$metaPath = Join-Path $OutDirResolved "build-sign-meta.json"
 $outMsiPath = Join-Path $OutDirResolved "Freefall-windows-x64.msi"
 $cerPath = Join-Path $OutDirResolved "Freefall-v$Version-SelfSigned.cer"
 $pemPath = Join-Path $OutDirResolved "Freefall-v$Version-SelfSigned.pem"
@@ -279,6 +403,11 @@ try {
         -KeyLength 3072 `
         -HashAlgorithm SHA256 `
         -NotAfter (Get-Date).AddYears(2)
+
+    $certKeyInfo = Get-CertPrivateKeyInfo -Cert $cert
+    if ($certKeyInfo.kind -eq "unknown" -or -not $certKeyInfo.key_name) {
+        throw "SECURITY FAILURE: Could not capture ephemeral private key container metadata for purge verification."
+    }
 
     Export-Certificate -Cert $cert -FilePath $cerPath -Type CERT | Out-Null
     Export-CertPem -Cert $cert -PemPath $pemPath
@@ -407,10 +536,9 @@ try {
         wix_version        = $wixVersionOut
         timestamp_url_exe  = $exeTsa
         timestamp_url_msi  = $msiTsa
-        private_key_purged = $true
+        private_key_purged = $false
     }
-    $metaPath = Join-Path $OutDirResolved "build-sign-meta.json"
-    Write-Utf8NoBom -Path $metaPath -Content ($meta | ConvertTo-Json -Depth 6)
+    $buildSucceeded = $true
 } finally {
     if ($cert -and $cert.Thumbprint) {
         $certStoreItem = "Cert:\CurrentUser\My\$($cert.Thumbprint)"
@@ -419,11 +547,23 @@ try {
             try {
                 Remove-Item -LiteralPath $certStoreItem -DeleteKey -Force -ErrorAction Stop
             } catch {
-                & certutil -delstore -user My $cert.Thumbprint 2>&1 | Out-Null
+                $previousErrorActionPreference = $ErrorActionPreference
+                try {
+                    $ErrorActionPreference = 'Continue'
+                    & certutil -delstore -user My $cert.Thumbprint 2>&1 | Out-Null
+                } finally {
+                    $ErrorActionPreference = $previousErrorActionPreference
+                }
             }
         }
+        if ($certKeyInfo) {
+            Remove-CertPrivateKeyMaterial -KeyInfo $certKeyInfo
+        }
         if (Test-Path -LiteralPath $certStoreItem) {
-            throw "SECURITY FAILURE: Failed to purge ephemeral signing certificate/private key '$($cert.Thumbprint)' from Cert:\CurrentUser\My."
+            throw "SECURITY FAILURE: Failed to purge ephemeral signing certificate '$($cert.Thumbprint)' from Cert:\CurrentUser\My."
+        }
+        if ($certKeyInfo -and (Test-PrivateKeyPresent -KeyInfo $certKeyInfo)) {
+            throw "SECURITY FAILURE: Ephemeral private key container '$($certKeyInfo.key_name)' still exists after purge."
         }
         $privateKeyPurged = $true
     }
@@ -434,6 +574,14 @@ try {
         $names = ($leakedPrivateFiles | ForEach-Object { $_.Name }) -join ", "
         throw "SECURITY FAILURE: Private key material found in OutDir: $names"
     }
+}
+
+if ($buildSucceeded) {
+    if (-not $privateKeyPurged) {
+        throw "SECURITY FAILURE: Refusing to write build metadata before private key removal is verified."
+    }
+    $meta.private_key_purged = $true
+    Write-Utf8NoBom -Path $metaPath -Content ($meta | ConvertTo-Json -Depth 6)
 }
 
 Write-Host "Build and sign completed cleanly. Private key purged: $privateKeyPurged"

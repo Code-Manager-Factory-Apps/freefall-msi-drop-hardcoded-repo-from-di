@@ -31,8 +31,8 @@
     "not_before": null,
     "not_after": null,
     "algorithm": "SHA256RSA (2048-bit)",
-    "public_cer_path": "public-cert/Freefall-v0.6.0-SelfSigned.cer",
-    "public_pem_path": "public-cert/Freefall-v0.6.0-SelfSigned.pem"
+    "public_cer_path": null,
+    "public_pem_path": null
   },
   "signatures": {
     "msi": {

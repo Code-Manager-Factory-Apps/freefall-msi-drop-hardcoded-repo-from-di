@@ -10,7 +10,14 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+REQUIRED_RELEASE_ASSETS: tuple[str, ...] = (
+    "Freefall-windows-x64.msi",
+    "Freefall-v0.6.0-SelfSigned.cer",
+    "evidence-bundle.json",
+)
 
 _GITHUB_REMOTE_RE = re.compile(
     r"^(?:https?://(?:[^@/]+@)?|ssh://(?:[^@/]+@)?|git@)github\.com[:/]([^/]+)/([^/]+)$"
@@ -95,14 +102,117 @@ def fetch_diag_log(repo: str) -> tuple[str | None, str | None]:
         return diag_url, None
 
 
-def gh(repo, *args, check=True):
+def gh(repo, *args, check=True, timeout=None):
     cmd = ["gh", *args]
     if repo:
         cmd += ["--repo", repo]
-    result = subprocess.run(cmd, capture_output=True, text=True)
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     if check and result.returncode:
         raise RuntimeError(result.stderr.strip() or result.stdout.strip() or f"gh exited {result.returncode}")
     return result
+
+
+def parse_iso_utc(value: str | None) -> datetime | None:
+    if not value or not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def resolve_ref_commit_sha(repo: str, ref: str, explicit_commit: str | None = None) -> str | None:
+    """Resolve the intended commit SHA for ref via explicit arg, GitHub API, or local git."""
+    if explicit_commit and explicit_commit.strip():
+        return explicit_commit.strip()
+    api_res = subprocess.run(
+        ["gh", "api", f"repos/{repo}/commits/{ref}", "--jq", ".sha"],
+        capture_output=True,
+        text=True,
+    )
+    if api_res.returncode == 0 and api_res.stdout.strip():
+        return api_res.stdout.strip()
+    git_res = subprocess.run(
+        ["git", "rev-parse", ref],
+        capture_output=True,
+        text=True,
+    )
+    if git_res.returncode == 0 and git_res.stdout.strip():
+        return git_res.stdout.strip()
+    return None
+
+
+def select_workflow_run(
+    listed: list[dict],
+    *,
+    ref: str,
+    no_dispatch: bool,
+    previous_ids: set[int],
+    max_previous_id: int,
+    dispatch_started_at: datetime | None,
+    expected_sha: str | None = None,
+    expected_event: str = "workflow_dispatch",
+) -> dict | None:
+    """Select the intended workflow run without matching stale prior runs."""
+    candidates: list[dict] = []
+    min_created_at = (dispatch_started_at - timedelta(seconds=5)) if dispatch_started_at else None
+
+    for item in listed:
+        if not isinstance(item, dict):
+            continue
+        if item.get("headBranch") != ref:
+            continue
+        run_id = item.get("databaseId")
+        if not isinstance(run_id, int):
+            continue
+        if expected_sha and item.get("headSha") and item.get("headSha") != expected_sha:
+            continue
+
+        if no_dispatch:
+            candidates.append(item)
+            continue
+
+        if run_id in previous_ids or run_id <= max_previous_id:
+            continue
+        if expected_event and item.get("event") != expected_event:
+            continue
+        if expected_sha and item.get("headSha") != expected_sha:
+            continue
+        if min_created_at is not None:
+            created = parse_iso_utc(item.get("createdAt"))
+            if created is not None and created < min_created_at:
+                continue
+        candidates.append(item)
+
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: int(item["databaseId"]), reverse=True)
+    return candidates[0]
+
+
+def verify_required_assets(
+    raw_assets: list[dict],
+    required_names: tuple[str, ...] = REQUIRED_RELEASE_ASSETS,
+) -> tuple[bool, list[str], dict[str, dict | None]]:
+    """Require all release assets to be present with strictly positive integer byte sizes."""
+    by_name: dict[str, dict] = {}
+    for asset in raw_assets:
+        if isinstance(asset, dict) and isinstance(asset.get("name"), str):
+            by_name[asset["name"]] = asset
+
+    matched: dict[str, dict | None] = {}
+    missing_or_empty: list[str] = []
+    for name in required_names:
+        asset = by_name.get(name)
+        matched[name] = asset
+        size = asset.get("size") if isinstance(asset, dict) else None
+        if not asset or not isinstance(size, int) or isinstance(size, bool) or size <= 0:
+            missing_or_empty.append(name)
+
+    return len(missing_or_empty) == 0, missing_or_empty, matched
 
 
 def main():
@@ -110,6 +220,7 @@ def main():
     p.add_argument("--repo", default=None, help="GitHub repository (owner/name); auto-detected when omitted")
     p.add_argument("--workflow", default="build-signed-msi.yml")
     p.add_argument("--ref", default="main")
+    p.add_argument("--commit", default=None, help="Expected commit SHA for the workflow run; auto-resolved from --ref when omitted")
     p.add_argument("--tag", default="v0.6.0-signed")
     p.add_argument("--timeout", type=int, default=3600)
     p.add_argument("--poll-seconds", type=int, default=15)
@@ -124,29 +235,88 @@ def main():
     args = p.parse_args()
     try:
         repo = detect_repo(args.repo)
-        before = gh(repo, "run", "list", "--workflow", args.workflow, "--branch", args.ref, "--limit", "1", "--json", "databaseId").stdout
+        expected_sha = resolve_ref_commit_sha(repo, args.ref, args.commit)
+        before = gh(
+            repo,
+            "run",
+            "list",
+            "--workflow",
+            args.workflow,
+            "--branch",
+            args.ref,
+            "--limit",
+            "20",
+            "--json",
+            "databaseId,headSha,event,createdAt",
+        ).stdout
         previous = json.loads(before)
-        previous_id = previous[0]["databaseId"] if previous else None
+        previous_ids = {
+            int(item["databaseId"])
+            for item in previous
+            if isinstance(item, dict) and isinstance(item.get("databaseId"), int)
+        }
+        max_previous_id = max(previous_ids, default=0)
+        dispatch_started_at = None
         if not args.no_dispatch:
+            dispatch_started_at = datetime.now(timezone.utc)
             gh(repo, "workflow", "run", args.workflow, "--ref", args.ref)
+
         deadline = time.monotonic() + args.timeout
+        tracked_run_id: int | None = None
         run = None
         while time.monotonic() < deadline:
-            listed = json.loads(gh(repo, "run", "list", "--workflow", args.workflow, "--branch", args.ref, "--limit", "5", "--json", "databaseId,status,conclusion,headBranch,createdAt,url,event").stdout)
-            candidates = [item for item in listed if item.get("headBranch") == args.ref and item.get("databaseId") != previous_id]
-            if args.no_dispatch:
-                candidates = [item for item in listed if item.get("headBranch") == args.ref]
-            if candidates:
-                run = candidates[0]
+            if tracked_run_id is None:
+                listed = json.loads(
+                    gh(
+                        repo,
+                        "run",
+                        "list",
+                        "--workflow",
+                        args.workflow,
+                        "--branch",
+                        args.ref,
+                        "--limit",
+                        "20",
+                        "--json",
+                        "databaseId,status,conclusion,headBranch,headSha,createdAt,url,event",
+                    ).stdout
+                )
+                selected = select_workflow_run(
+                    listed,
+                    ref=args.ref,
+                    no_dispatch=args.no_dispatch,
+                    previous_ids=previous_ids,
+                    max_previous_id=max_previous_id,
+                    dispatch_started_at=dispatch_started_at,
+                    expected_sha=expected_sha,
+                    expected_event="workflow_dispatch",
+                )
+                if selected is not None:
+                    tracked_run_id = int(selected["databaseId"])
+                    run = selected
+                    if run.get("status") == "completed":
+                        break
+                    continue
+            else:
+                refreshed = json.loads(
+                    gh(
+                        repo,
+                        "run",
+                        "view",
+                        str(tracked_run_id),
+                        "--json",
+                        "databaseId,status,conclusion,headBranch,headSha,createdAt,url,event",
+                    ).stdout
+                )
+                run = refreshed
                 if run.get("status") == "completed":
                     break
             time.sleep(args.poll_seconds)
-        if not run:
-            raise RuntimeError("timed out waiting for a workflow run")
+
+        if not run or tracked_run_id is None:
+            raise RuntimeError("timed out waiting for the intended workflow run")
         if run.get("status") != "completed":
-            gh(repo, "run", "watch", str(run["databaseId"]), "--exit-status", check=False)
-            refreshed = json.loads(gh(repo, "run", "view", str(run["databaseId"]), "--json", "databaseId,status,conclusion,url").stdout)
-            run.update(refreshed)
+            raise RuntimeError(f"timed out waiting for workflow run {tracked_run_id} to complete")
 
         diag_log_url = None
         failing_line = None
@@ -161,11 +331,16 @@ def main():
         release_assets = [
             {"name": a.get("name"), "size": a.get("size"), "digest": a.get("digest")}
             for a in raw_assets
+            if isinstance(a, dict)
         ]
-        asset = next((a for a in raw_assets if a.get("name") == "Freefall-windows-x64.msi"), None)
+        required_assets_ok, missing_or_empty_assets, matched_required = verify_required_assets(raw_assets)
+        asset = matched_required.get("Freefall-windows-x64.msi")
+        cer_asset = matched_required.get("Freefall-v0.6.0-SelfSigned.cer")
+        evidence_asset = matched_required.get("evidence-bundle.json")
+
         downloaded_sha = None
         msi_verified = False
-        if asset:
+        if asset and isinstance(asset.get("size"), int) and asset["size"] > 0:
             with tempfile.TemporaryDirectory(prefix="freefall-release-") as temp_dir:
                 gh(repo, "release", "download", args.tag, "--pattern", asset["name"], "--dir", temp_dir)
                 msi = Path(temp_dir) / asset["name"]
@@ -174,7 +349,7 @@ def main():
                 advertised = str(asset.get("digest", ""))
                 msi_verified = bool(advertised) and advertised.lower() == "sha256:" + downloaded_sha
                 if not advertised:
-                    sums = next((a for a in raw_assets if a.get("name") == "SHA256SUMS.txt"), None)
+                    sums = next((a for a in raw_assets if isinstance(a, dict) and a.get("name") == "SHA256SUMS.txt"), None)
                     if sums:
                         gh(repo, "release", "download", args.tag, "--pattern", sums["name"], "--dir", temp_dir)
                         line = next((line for line in (Path(temp_dir) / sums["name"]).read_text(encoding="utf-8").splitlines() if line.endswith("  " + asset["name"])), "")
@@ -182,14 +357,26 @@ def main():
                         msi_verified = bool(advertised) and advertised.lower() == downloaded_sha
         report = {
             "repo": repo,
+            "expected_commit_sha": expected_sha,
             "workflow_run_id": run.get("databaseId"),
             "workflow_run_url": run.get("url"),
+            "workflow_run_event": run.get("event"),
+            "workflow_run_head_sha": run.get("headSha"),
             "workflow_conclusion": run.get("conclusion"),
             "release_tag": release.get("tagName"),
             "release_assets": release_assets,
-            "msi_asset_present": bool(asset),
+            "required_assets": list(REQUIRED_RELEASE_ASSETS),
+            "required_assets_present": required_assets_ok,
+            "missing_or_empty_required_assets": missing_or_empty_assets,
+            "msi_asset_present": bool(asset and isinstance(asset.get("size"), int) and asset["size"] > 0),
             "msi_filename": asset.get("name") if asset else None,
             "msi_size_bytes": asset.get("size") if asset else None,
+            "cer_asset_present": bool(cer_asset and isinstance(cer_asset.get("size"), int) and cer_asset["size"] > 0),
+            "cer_filename": cer_asset.get("name") if cer_asset else None,
+            "cer_size_bytes": cer_asset.get("size") if cer_asset else None,
+            "evidence_asset_present": bool(evidence_asset and isinstance(evidence_asset.get("size"), int) and evidence_asset["size"] > 0),
+            "evidence_filename": evidence_asset.get("name") if evidence_asset else None,
+            "evidence_size_bytes": evidence_asset.get("size") if evidence_asset else None,
             "downloaded_sha256": downloaded_sha,
             "msi_verified": msi_verified,
             "sha256_match": msi_verified,
@@ -200,8 +387,16 @@ def main():
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2))
-        return 0 if run.get("conclusion") == "success" and asset and msi_verified else 1
-    except (RuntimeError, OSError, ValueError, KeyError) as exc:
+        release_complete = (
+            run.get("conclusion") == "success"
+            and required_assets_ok
+            and bool(asset)
+            and isinstance(asset.get("size"), int)
+            and asset["size"] > 0
+            and msi_verified
+        )
+        return 0 if release_complete else 1
+    except (RuntimeError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
         print(f"release pipeline failed: {exc}", file=sys.stderr)
         return 1
 

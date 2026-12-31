@@ -47,10 +47,18 @@ export function renderTrustGuide(container, data) {
   const release = evidence?.release ?? {};
 
   const cerFilename = 'Freefall-v0.6.0-SelfSigned.cer';
+  const pemFilename = 'Freefall-v0.6.0-SelfSigned.pem';
   const msiFilename = release.msi_filename || 'Freefall-windows-x64.msi';
-  const cerUrl = safeUrl(release.cert_cer_url) || safeUrl(cert.public_cer_path);
-  const pemUrl = safeUrl(release.cert_pem_url) || safeUrl(cert.public_pem_path);
   const hasCertMetadata = Boolean(cert.thumbprint_sha1 || cert.sha256_fingerprint || cert.subject);
+  const isCertAvailable = Boolean(
+    hasCertMetadata && (release.msi_verified === true || evidence?.msi_release_status === 'published'),
+  );
+  const cerUrl = isCertAvailable
+    ? (safeUrl(release.cert_cer_url) || safeUrl(cert.public_cer_path))
+    : (hasCertMetadata ? safeUrl(release.cert_cer_url) : null);
+  const pemUrl = isCertAvailable
+    ? (safeUrl(release.cert_pem_url) || safeUrl(cert.public_pem_path))
+    : (hasCertMetadata ? safeUrl(release.cert_pem_url) : null);
 
   container.append(
     el('p', { className: 'section-kicker', text: 'Certificate Trust Guide' }),
@@ -80,11 +88,11 @@ export function renderTrustGuide(container, data) {
       el('dd', {}, [
         cerUrl
           ? el('a', { href: cerUrl, target: cerUrl.startsWith('http') ? '_blank' : undefined, rel: cerUrl.startsWith('http') ? 'noopener noreferrer' : undefined, text: cerFilename })
-          : el('span', { className: 'mono', text: cert.public_cer_path || cerFilename }),
+          : el('span', { className: 'muted', text: `${cerFilename} (unavailable until signing run completes)` }),
         ' · ',
         pemUrl
-          ? el('a', { href: pemUrl, target: pemUrl.startsWith('http') ? '_blank' : undefined, rel: pemUrl.startsWith('http') ? 'noopener noreferrer' : undefined, text: 'Freefall-v0.6.0-SelfSigned.pem' })
-          : el('span', { className: 'mono', text: cert.public_pem_path || 'Freefall-v0.6.0-SelfSigned.pem' }),
+          ? el('a', { href: pemUrl, target: pemUrl.startsWith('http') ? '_blank' : undefined, rel: pemUrl.startsWith('http') ? 'noopener noreferrer' : undefined, text: pemFilename })
+          : el('span', { className: 'muted', text: `${pemFilename} (unavailable until signing run completes)` }),
       ]),
     ]),
   ]);

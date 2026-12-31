@@ -88,16 +88,35 @@ export function renderDownloads(container, data, options = {}) {
   if (!container) return;
   clear(container);
 
-  const evidence = data?.evidence ?? data ?? {};
+  const evidenceLoadError = Boolean(data?.errors?.evidence && !data?.evidence);
+  const evidenceErrorMessage = evidenceLoadError
+    ? `Unable to load data/evidence.json: ${data.errors.evidence}`
+    : '';
+  const evidence = evidenceLoadError ? {} : (data?.evidence ?? data ?? {});
   const release = evidence?.release ?? {};
   const upstream = evidence?.upstream ?? {};
   const msiUrl = safeUrl(release.msi_url);
-  const isVerified = release.msi_verified === true && Boolean(msiUrl);
-  const status = evidence?.msi_release_status ?? (isVerified ? 'published' : 'pending_workflow');
+  const isVerified = !evidenceLoadError && release.msi_verified === true && Boolean(msiUrl);
+  const status = evidenceLoadError
+    ? 'error'
+    : (evidence?.msi_release_status ?? (isVerified ? 'published' : 'pending_workflow'));
 
   const bannerTarget = options?.banner ?? (typeof document !== 'undefined' ? document.getElementById('gate-banner') : null);
+  const preserveError = Boolean(options?.preserveBannerError || evidenceLoadError);
   if (bannerTarget && bannerTarget !== container) {
-    renderBannerNode(bannerTarget, evidence, isVerified);
+    if (preserveError) {
+      if (bannerTarget.dataset.status !== 'fail' && evidenceLoadError) {
+        clear(bannerTarget);
+        bannerTarget.className = 'status-fail';
+        bannerTarget.dataset.status = 'fail';
+        bannerTarget.append(
+          el('strong', { text: 'PORTAL DATA ERROR' }),
+          el('p', { text: evidenceErrorMessage }),
+        );
+      }
+    } else {
+      renderBannerNode(bannerTarget, evidence, isVerified);
+    }
   }
 
   container.append(
@@ -111,16 +130,23 @@ export function renderDownloads(container, data, options = {}) {
 
   if (!isVerified) {
     const inlineNotice = el('div', { className: 'error-state' });
-    const noticeLabel = status === 'blocked_no_gh_auth' ? 'BLOCKED' : 'PENDING';
+    const noticeLabel = evidenceLoadError
+      ? 'DATA ERROR'
+      : (status === 'blocked_no_gh_auth' ? 'BLOCKED' : 'PENDING');
+    const noticeTone = evidenceLoadError
+      ? 'fail'
+      : (status === 'blocked_no_gh_auth' ? 'blocked' : 'na');
     inlineNotice.append(
       el('p', {}, [
-        badge(noticeLabel, status === 'blocked_no_gh_auth' ? 'blocked' : 'na'),
+        badge(noticeLabel, noticeTone),
         ' ',
         el('strong', { text: 'Signed MSI download is withheld until verification passes.' }),
       ]),
       el('p', {
-        text: release.blocker_reason
-          || 'release.msi_verified is not true. Once the Windows CI workflow builds, signs, scans, and verifies the MSI, this card will unlock the direct download.',
+        text: evidenceLoadError
+          ? evidenceErrorMessage
+          : (release.blocker_reason
+            || 'release.msi_verified is not true. Once the Windows CI workflow builds, signs, scans, and verifies the MSI, this card will unlock the direct download.'),
       }),
     );
     container.append(inlineNotice);
@@ -133,12 +159,15 @@ export function renderDownloads(container, data, options = {}) {
   if (isVerified) {
     actionRow.append(makeLink(msiUrl, `Download ${msiFilename}`, 'button'));
   } else {
+    const unavailableReason = evidenceLoadError
+      ? 'Data Error'
+      : (status === 'blocked_no_gh_auth' ? 'Blocked' : 'Pending');
     actionRow.append(
       el('button', {
         type: 'button',
         className: 'button',
         disabled: true,
-        text: `${msiFilename} (Unavailable — ${status === 'blocked_no_gh_auth' ? 'Blocked' : 'Pending'})`,
+        text: `${msiFilename} (Unavailable — ${unavailableReason})`,
       }),
     );
   }
@@ -157,7 +186,10 @@ export function renderDownloads(container, data, options = {}) {
             : 'Awaiting verified Windows build and release asset publication.',
         }),
       ]),
-      badge(isVerified ? 'Verified' : (status === 'blocked_no_gh_auth' ? 'Blocked' : 'Pending'), isVerified ? 'pass' : 'blocked'),
+      badge(
+        isVerified ? 'Verified' : (evidenceLoadError ? 'Error' : (status === 'blocked_no_gh_auth' ? 'Blocked' : 'Pending')),
+        isVerified ? 'pass' : (evidenceLoadError ? 'fail' : 'blocked'),
+      ),
     ]),
     actionRow,
     el('dl', { className: 'data-list' }, [

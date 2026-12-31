@@ -1,26 +1,32 @@
 {
   "status": "blocked",
-  "reason": "No configured Git remote; gh auth status exited 1 because no GitHub host is authenticated; this lane cannot run git push.",
+  "reason": "No configured Git repository/remote in workspace and gh auth status exited 1 (not logged into any GitHub hosts); live main push/dispatch, diag/out/build.log capture, and v0.6.0-signed release verification cannot be executed from this environment.",
   "local_verification": {
     "validate_inputs": {
       "command": "python3 scripts/validate_inputs.py --root .",
       "status": "PASS",
       "exit_code": 0,
-      "required_files": 11,
+      "required_files": 12,
+      "workflow_present": true,
+      "workflow_action_pins_checked": 14,
+      "workflow_diag_guard_verified": true,
       "symlinks": 0
     },
     "secret_hygiene": {
       "command": "python3 scripts/check_secret_hygiene.py --root .",
       "status": "PASS",
       "exit_code": 0,
-      "scanned_files": 33,
+      "scanned_files": 32,
       "findings": 0
     },
     "acceptance_gate_pre_release": {
       "command": "python3 scripts/acceptance_gate.py --root . --pre-release",
       "status": "PASS",
       "exit_code": 0,
-      "passed_checks": ["release_tooling", "validate_inputs"]
+      "passed_checks": [
+        "release_tooling",
+        "validate_inputs"
+      ]
     },
     "symlinks": {
       "status": "PASS",
@@ -28,28 +34,23 @@
     },
     "hardcoded_repository_names": {
       "status": "PASS",
-      "searched_paths": [".github/", "scripts/"],
+      "searched_paths": [
+        ".github/",
+        "scripts/"
+      ],
       "matches": 0
     },
-    "evidence_fixture": {
+    "node_syntax_check": {
       "status": "PASS",
-      "renderer": "scripts/render_evidence_bundle.py",
-      "acceptance_gate": "scripts/acceptance_gate.py --root <fixture> --pre-release",
-      "checks": [
-        "normalized signatures and certificate metadata",
-        "list-form reviews and scanner results",
-        "content diff and hygiene mirrors",
-        "evidence bundle and SHA-256 checksum output",
-        "fixture pre-release acceptance gate"
-      ]
+      "files_checked": 8
     }
   },
   "root_cause_fixes": [
-    "Removed hardcoded repository condition from diagnostic failure-log publishing job.",
-    "Corrected wrapper WiX 5.0.2 repack and upstream check invocations.",
-    "Hardened MSI content diff comparator and allowed-difference rules.",
-    "Fixed evidence bundle normalization and strict acceptance checks.",
-    "Added repository auto-detection and diagnostic log fetching/reporting to the pipeline runner."
+    "Restored .github/workflows/build-signed-msi.yml with publish-build-failure-log guard enforcing failure, refs/heads/main, and push/workflow_dispatch without a github.repository literal, plus secret redaction and Steps 9-11 log capture.",
+    "Updated scripts/validate_inputs.py to require .github/workflows/build-signed-msi.yml and fail closed on missing workflow, unpinned actions, or missing diag guard/redaction.",
+    "Hardened scripts/run_release_pipeline.py to select only newly dispatched runs matching branch, commit SHA, event, and timestamp, and to require MSI, CER, and evidence-bundle.json all with positive sizes.",
+    "Hardened scripts/build-and-sign-msi.ps1 to verify CNG/CAPI private key removal in finally before writing build-sign-meta.json with private_key_purged=true.",
+    "Fixed portal trust-guide certificate link withholding, preserved evidence load errors in #gate-banner while withholding downloads, and added an inline SVG favicon."
   ],
   "live_ci": {
     "remote_configured": false,
