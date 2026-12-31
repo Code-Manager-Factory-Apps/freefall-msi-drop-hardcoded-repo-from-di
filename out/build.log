@@ -1,0 +1,340 @@
+Running upstream build-msi.ps1 unmodified: D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\clients\windows\packaging\build-msi.ps1
+1/4 client (release)
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded crypto-common v0.2.2
+  Downloaded memchr v2.8.4
+  Downloaded windows-collections v0.3.2
+  Downloaded thiserror v2.0.21
+  Downloaded windows-implement v0.60.2
+  Downloaded windows-threading v0.2.1
+  Downloaded cfg-if v1.0.5
+  Downloaded windows-interface v0.59.3
+  Downloaded block-buffer v0.12.2
+  Downloaded windows-future v0.3.2
+  Downloaded zmij v1.0.23
+  Downloaded quote v1.0.47
+  Downloaded rand_core v0.10.1
+  Downloaded windows-link v0.2.1
+  Downloaded windows-numerics v0.3.1
+  Downloaded windows-strings v0.5.1
+  Downloaded sha1 v0.11.0
+  Downloaded cpufeatures v0.3.2
+  Downloaded thiserror-impl v2.0.21
+  Downloaded windows-result v0.4.1
+  Downloaded windows-core v0.62.2
+  Downloaded itoa v1.0.19
+  Downloaded data-encoding v2.11.1
+  Downloaded digest v0.11.3
+  Downloaded hybrid-array v0.4.16
+  Downloaded proc-macro2 v1.0.107
+  Downloaded serde_derive v1.0.230
+  Downloaded httparse v1.10.1
+  Downloaded serde_core v1.0.230
+  Downloaded getrandom v0.4.4
+  Downloaded serde v1.0.230
+  Downloaded chacha20 v0.10.2
+  Downloaded const-oid v0.10.3
+  Downloaded log v0.4.35
+  Downloaded unicode-ident v1.0.27
+  Downloaded bytes v1.12.2
+  Downloaded tungstenite v0.30.0
+  Downloaded rand v0.10.5
+  Downloaded typenum v1.20.1
+  Downloaded http v1.6.0
+  Downloaded serde_json v1.0.157
+  Downloaded syn v2.0.119
+  Downloaded syn v3.0.10
+  Downloaded windows v0.62.2
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling windows-link v0.2.1
+   Compiling cpufeatures v0.3.2
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.16
+   Compiling serde_core v1.0.230
+   Compiling cfg-if v1.0.5
+   Compiling windows-result v0.4.1
+   Compiling windows-strings v0.5.1
+   Compiling getrandom v0.4.4
+   Compiling rand_core v0.10.1
+   Compiling itoa v1.0.19
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling serde v1.0.230
+   Compiling httparse v1.10.1
+   Compiling thiserror v2.0.21
+   Compiling const-oid v0.10.3
+   Compiling serde_json v1.0.157
+   Compiling digest v0.11.3
+   Compiling serde_derive v1.0.230
+   Compiling thiserror-impl v2.0.21
+   Compiling chacha20 v0.10.2
+   Compiling bytes v1.12.2
+   Compiling windows-implement v0.60.2
+   Compiling windows-interface v0.59.3
+   Compiling memchr v2.8.4
+   Compiling http v1.6.0
+   Compiling windows-core v0.62.2
+   Compiling rand v0.10.5
+   Compiling sha1 v0.11.0
+   Compiling windows-threading v0.2.1
+   Compiling data-encoding v2.11.1
+   Compiling log v0.4.35
+   Compiling windows-future v0.3.2
+   Compiling freefall-protocol v0.6.0 (D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\clients\protocol)
+   Compiling tungstenite v0.30.0
+   Compiling windows-numerics v0.3.1
+   Compiling windows-collections v0.3.2
+   Compiling windows v0.62.2
+   Compiling freefall-client-core v0.6.0 (D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\clients\core)
+   Compiling freefall-windows v0.6.0 (D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\clients\windows)
+    Finished `release` profile [optimized] target(s) in 1m 12s
+freefall-windows.exe: the client needs no Visual C++ runtime DLL
+2/4 python.org embeddable Python 3.13.17, checked and signed
+3/4 brain and its hash-locked dependencies (wheels only)
+    brain-lock-windows.txt matches pyproject.toml (36 exact pins, each hashed)
+Collecting annotated-types==0.8.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 1))
+  Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Collecting anyio==4.16.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 4))
+  Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Collecting attrs==26.1.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 7))
+  Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+Collecting certifi==2026.11.20 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 10))
+  Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Collecting cffi==2.1.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 13))
+  Downloading cffi-2.1.1-cp313-cp313-win_amd64.whl (185 kB)
+Collecting click==8.5.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 114))
+  Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Collecting cryptography==51.0.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 117))
+  Downloading cryptography-51.0.1-cp311-abi3-win_amd64.whl (4.0 MB)
+     ---------------------------------------- 4.0/4.0 MB 40.3 MB/s  0:00:00
+Collecting h11==0.16.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 180))
+  Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Collecting httpcore==1.0.9 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 183))
+  Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Collecting httpx==0.29.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 186))
+  Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Collecting httpx-sse==0.4.3 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 189))
+  Downloading httpx_sse-0.4.3-py3-none-any.whl (9.0 kB)
+Collecting idna==3.20 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 192))
+  Downloading idna-3.20-py3-none-any.whl (69 kB)
+Collecting jsonschema==4.26.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 195))
+  Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+Collecting jsonschema-specifications==2025.9.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 198))
+  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Collecting mcp==1.30.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 201))
+  Downloading mcp-1.30.0-py3-none-any.whl (234 kB)
+Collecting msgpack==1.2.4 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 204))
+  Downloading msgpack-1.2.4-cp313-cp313-win_amd64.whl (77 kB)
+Collecting mss==10.2.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 296))
+  Downloading mss-10.2.0-py3-none-any.whl (67 kB)
+Collecting pillow==13.0.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 299))
+  Downloading pillow-13.0.0-cp313-cp313-win_amd64.whl (7.3 MB)
+     ---------------------------------------- 7.3/7.3 MB 90.7 MB/s  0:00:00
+Collecting pycparser==3.12 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 383))
+  Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Collecting pydantic==2.14.4 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 386))
+  Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Collecting pydantic-core==2.50.5 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 389))
+  Downloading pydantic_core-2.50.5-cp313-cp313-win_amd64.whl (2.3 MB)
+     ---------------------------------------- 2.3/2.3 MB 154.3 MB/s  0:00:00
+Collecting pydantic-settings==2.16.4 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 530))
+  Downloading pydantic_settings-2.16.4-py3-none-any.whl (85 kB)
+Collecting pyjwt==2.15.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 533))
+  Downloading pyjwt-2.15.1-py3-none-any.whl (33 kB)
+Collecting python-dotenv==1.2.4 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 536))
+  Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+Collecting python-multipart==0.0.34 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 539))
+  Downloading python_multipart-0.0.34-py3-none-any.whl (32 kB)
+Collecting python-socks==3.2.2 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 542))
+  Downloading python_socks-3.2.2-py3-none-any.whl (49 kB)
+Collecting pywin32==312 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 545))
+  Downloading pywin32-312-cp313-cp313-win_amd64.whl (6.9 MB)
+     ---------------------------------------- 6.9/6.9 MB 190.8 MB/s  0:00:00
+Collecting referencing==0.37.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 567))
+  Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+Collecting rpds-py==2026.9.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 570))
+  Downloading rpds_py-2026.9.1-cp313-cp313-win_amd64.whl (222 kB)
+Collecting setuptools==84.2.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 699))
+  Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+     --------------------------------------- 876.3/876.3 kB 727.5 MB/s  0:00:00
+Collecting sse-starlette==3.8.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 702))
+  Downloading sse_starlette-3.8.0-py3-none-any.whl (20 kB)
+Collecting starlette==1.10.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 705))
+  Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Collecting typing-extensions==4.16.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 708))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting typing-inspection==0.4.5 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 711))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Collecting uvicorn==0.57.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 714))
+  Downloading uvicorn-0.57.0-py3-none-any.whl (89 kB)
+Collecting websockets==15.0.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 717))
+  Downloading websockets-15.0.1-cp313-cp313-win_amd64.whl (176 kB)
+Installing collected packages: websockets, uvicorn, typing-inspection, typing-extensions, starlette, sse-starlette, setuptools, rpds-py, referencing, pywin32, python-socks, python-multipart, python-dotenv, pyjwt, pydantic-settings, pydantic-core, pydantic, pycparser, pillow, mss, msgpack, mcp, jsonschema-specifications, jsonschema, idna, httpx-sse, httpx, httpcore, h11, cryptography, click, cffi, certifi, attrs, anyio, annotated-types
+
+Successfully installed annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 certifi-2026.11.20 cffi-2.1.1 click-8.5.1 cryptography-51.0.1 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 httpx-sse-0.4.3 idna-3.20 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 mcp-1.30.0 msgpack-1.2.4 mss-10.2.0 pillow-13.0.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydantic-settings-2.16.4 pyjwt-2.15.1 python-dotenv-1.2.4 python-multipart-0.0.34 python-socks-3.2.2 pywin32-312 referencing-0.37.0 rpds-py-2026.9.1 setuptools-84.2.1 sse-starlette-3.8.0 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.57.0 websockets-15.0.1
+No broken requirements found.
+Collecting annotated-types==0.8.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 1))
+  Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Collecting anyio==4.16.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 4))
+  Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Collecting attrs==26.1.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 7))
+  Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+Collecting certifi==2026.11.20 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 10))
+  Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Collecting cffi==2.1.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 13))
+  Downloading cffi-2.1.1-cp313-cp313-win_amd64.whl (185 kB)
+Collecting click==8.5.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 114))
+  Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Collecting cryptography==51.0.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 117))
+  Downloading cryptography-51.0.1-cp311-abi3-win_amd64.whl (4.0 MB)
+     ---------------------------------------- 4.0/4.0 MB 34.0 MB/s  0:00:00
+Collecting h11==0.16.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 180))
+  Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Collecting httpcore==1.0.9 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 183))
+  Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Collecting httpx==0.29.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 186))
+  Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Collecting httpx-sse==0.4.3 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 189))
+  Downloading httpx_sse-0.4.3-py3-none-any.whl (9.0 kB)
+Collecting idna==3.20 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 192))
+  Downloading idna-3.20-py3-none-any.whl (69 kB)
+Collecting jsonschema==4.26.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 195))
+  Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+Collecting jsonschema-specifications==2025.9.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 198))
+  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Collecting mcp==1.30.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 201))
+  Downloading mcp-1.30.0-py3-none-any.whl (234 kB)
+Collecting msgpack==1.2.4 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 204))
+  Downloading msgpack-1.2.4-cp313-cp313-win_amd64.whl (77 kB)
+Collecting mss==10.2.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 296))
+  Downloading mss-10.2.0-py3-none-any.whl (67 kB)
+Collecting pillow==13.0.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 299))
+  Downloading pillow-13.0.0-cp313-cp313-win_amd64.whl (7.3 MB)
+     ---------------------------------------- 7.3/7.3 MB 83.1 MB/s  0:00:00
+Collecting pycparser==3.12 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 383))
+  Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Collecting pydantic==2.14.4 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 386))
+  Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Collecting pydantic-core==2.50.5 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 389))
+  Downloading pydantic_core-2.50.5-cp313-cp313-win_amd64.whl (2.3 MB)
+     ---------------------------------------- 2.3/2.3 MB 138.0 MB/s  0:00:00
+Collecting pydantic-settings==2.16.4 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 530))
+  Downloading pydantic_settings-2.16.4-py3-none-any.whl (85 kB)
+Collecting pyjwt==2.15.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 533))
+  Downloading pyjwt-2.15.1-py3-none-any.whl (33 kB)
+Collecting python-dotenv==1.2.4 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 536))
+  Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+Collecting python-multipart==0.0.34 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 539))
+  Downloading python_multipart-0.0.34-py3-none-any.whl (32 kB)
+Collecting python-socks==3.2.2 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 542))
+  Downloading python_socks-3.2.2-py3-none-any.whl (49 kB)
+Collecting pywin32==312 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 545))
+  Downloading pywin32-312-cp313-cp313-win_amd64.whl (6.9 MB)
+     ---------------------------------------- 6.9/6.9 MB 180.6 MB/s  0:00:00
+Collecting referencing==0.37.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 567))
+  Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+Collecting rpds-py==2026.9.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 570))
+  Downloading rpds_py-2026.9.1-cp313-cp313-win_amd64.whl (222 kB)
+Collecting setuptools==84.2.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 699))
+  Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+     --------------------------------------- 876.3/876.3 kB 681.9 MB/s  0:00:00
+Collecting sse-starlette==3.8.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 702))
+  Downloading sse_starlette-3.8.0-py3-none-any.whl (20 kB)
+Collecting starlette==1.10.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 705))
+  Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Collecting typing-extensions==4.16.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 708))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting typing-inspection==0.4.5 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 711))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Collecting uvicorn==0.57.0 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 714))
+  Downloading uvicorn-0.57.0-py3-none-any.whl (89 kB)
+Collecting websockets==15.0.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\scripts\brain-lock-windows.txt (line 717))
+  Downloading websockets-15.0.1-cp313-cp313-win_amd64.whl (176 kB)
+Installing collected packages: websockets, uvicorn, typing-inspection, typing-extensions, starlette, sse-starlette, setuptools, rpds-py, referencing, pywin32, python-socks, python-multipart, python-dotenv, pyjwt, pydantic-settings, pydantic-core, pydantic, pycparser, pillow, mss, msgpack, mcp, jsonschema-specifications, jsonschema, idna, httpx-sse, httpx, httpcore, h11, cryptography, click, cffi, certifi, attrs, anyio, annotated-types
+
+Successfully installed annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 certifi-2026.11.20 cffi-2.1.1 click-8.5.1 cryptography-51.0.1 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 httpx-sse-0.4.3 idna-3.20 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 mcp-1.30.0 msgpack-1.2.4 mss-10.2.0 pillow-13.0.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydantic-settings-2.16.4 pyjwt-2.15.1 python-dotenv-1.2.4 python-multipart-0.0.34 python-socks-3.2.2 pywin32-312 referencing-0.37.0 rpds-py-2026.9.1 setuptools-84.2.1 sse-starlette-3.8.0 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.57.0 websockets-15.0.1
+    pip installed 36 packages, every one an exact pin
+Processing .\.
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: freefall
+  Building wheel for freefall (pyproject.toml): started
+  Building wheel for freefall (pyproject.toml): finished with status 'done'
+  Created wheel for freefall: filename=freefall-0.6.0-py3-none-any.whl size=1053201 sha256=d2637151536f69c4345237ed8bd53070b7458349ec7f2fb9d431f668722c74c3
+  Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-zbwl5lzh\wheels\16\29\aa\f011c9a2d5e3246bda104acc355e9e0cc6f5bdf4b0aca6d17a
+Successfully built freefall
+Installing collected packages: freefall
+Successfully installed freefall-0.6.0
+WARNING: Target directory D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\clients\windows\packaging\out\stage\brain\python\Lib\site-packages\bin already exists. Specify --upgrade to force replacement.
+Collecting pip==26.3.1 (from -r D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\clients\windows\packaging\build-pip-lock.txt (line 6))
+  Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+     ---------------------------------------- 2.0/2.0 MB 131.5 MB/s  0:00:00
+Installing collected packages: pip
+  Attempting uninstall: pip
+    Found existing installation: pip 26.2.2
+    Uninstalling pip-26.2.2:
+      Successfully uninstalled pip-26.2.2
+Successfully installed pip-26.3.1
+launcher: D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\clients\windows\packaging\out\stage\bin\freefall.exe
+launcher: D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\clients\windows\packaging\out\stage\bin\freefall-brain.exe
+freefall.exe: the pinned pip's launcher for the bundled Python
+freefall-brain.exe: the pinned pip's launcher for the bundled Python
+left out (48): setuptools, setuptools-84.2.1.dist-info, _distutils_hack, distutils-precedence.pth, adodbapi, isapi, pythonwin, win32com, win32comext, pythoncom.py, Demos, test, scripts, include, libs, _winxptheme.pyd, mmapfile.pyd, odbc.pyd, perfmon.pyd, perfmondata.dll, pythonservice.exe, servicemanager.pyd, timer.pyd, win32clipboard.pyd, win32console.pyd, win32cred.pyd, win32crypt.pyd, win32event.pyd, win32evtlog.pyd, win32file.pyd, win32gui.pyd, win32help.pyd, win32inet.pyd, win32lz.pyd, win32net.pyd, win32pdh.pyd, win32pipe.pyd, win32print.pyd, win32process.pyd, win32profile.pyd, win32ras.pyd, win32security.pyd, win32service.pyd, win32trace.pyd, win32transaction.pyd, win32ts.pyd, win32wnet.pyd, pythoncom313.dll
+brain freefall 3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]
+pywin32 ok
+not signed (21):
+  bin\freefall-brain.exe
+  bin\freefall-windows.exe
+  bin\freefall.exe
+  brain\python\Lib\site-packages\_cffi_backend.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\cryptography\hazmat\bindings\_rust.pyd
+  brain\python\Lib\site-packages\msgpack\_cmsgpack.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\PIL\_avif.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\PIL\_imaging.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\PIL\_imagingcms.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\PIL\_imagingft.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\PIL\_imagingmath.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\PIL\_imagingmorph.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\PIL\_imagingtk.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\PIL\_webp.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\pydantic_core\_pydantic_core.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\pywin32_system32\pywintypes313.dll
+  brain\python\Lib\site-packages\rpds\rpds.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\websockets\speedups.cp313-win_amd64.pyd
+  brain\python\Lib\site-packages\win32\_win32sysloader.pyd
+  brain\python\Lib\site-packages\win32\win32api.pyd
+  brain\python\Lib\site-packages\win32\win32job.pyd
+4/4 MSI (WiX 5.0.2)
+You can invoke the tool using the following command: wix
+Tool 'wix' (version '5.0.2') was successfully installed.
+wix.exe : error WIX0001: System.IO.IOException: The pipe has been ended.
+   at System.IO.RandomAccess.WriteAtOffset(SafeFileHandle handle, ReadOnlySpan`1 buffer, Int64 fileOffset)
+   at System.IO.Strategies.OSFileStreamStrategy.Write(ReadOnlySpan`1 buffer)
+   at System.IO.Strategies.OSFileStreamStrategy.Write(Byte[] buffer, Int32 offset, Int32 count)
+   at System.IO.Strategies.BufferedFileStreamStrategy.WriteSpan(ReadOnlySpan`1 source, ArraySegment`1 arraySegment)
+   at System.IO.Strategies.BufferedFileStreamStrategy.Write(Byte[] buffer, Int32 offset, Int32 count)
+   at WixToolset.Core.Native.WixNativeExe.Run() in D:\a\wix\wix\src\wix\WixToolset.Core.Native\WixNativeExe.cs:line 67
+   at WixToolset.Core.Native.Cabinet.Compress(IEnumerable`1 files, CompressionLevel compressionLevel, Int32 maxSize, Int32 maxThresh) in D:\a\wix\wix\src\wix\WixToolset.Core.Native\Cabinet.cs:line 60
+   at WixToolset.Core.WindowsInstaller.Bind.CabinetBuilder.CreateCabinet(CabinetWorkItem cabinetWorkItem) in D:\a\wix\wix\src\wix\WixToolset.Core.WindowsInstaller\Bind\CabinetBuilder.cs:line 196
+   at WixToolset.Core.WindowsInstaller.Bind.CabinetBuilder.ProcessWorkItems() in D:\a\wix\wix\src\wix\WixToolset.Core.WindowsInstaller\Bind\CabinetBuilder.cs:line 123
+
+PSMessageDetails      : 
+Exception             : System.Management.Automation.RuntimeException: wix build failed
+TargetObject          : wix build failed
+CategoryInfo          : OperationStopped: (wix build failed:String) [], RuntimeException
+FullyQualifiedErrorId : wix build failed
+ErrorDetails          : 
+InvocationInfo        : System.Management.Automation.InvocationInfo
+ScriptStackTrace      : at <ScriptBlock>, D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\upstream-freefall\clients\windows\packaging\build-msi.ps1: line 334
+                        at <ScriptBlock>, D:\a\freefall-msi-drop-hardcoded-repo-from-di\freefall-msi-drop-hardcoded-repo-from-di\scripts\build-and-sign-msi.ps1: line 187
+                        at <ScriptBlock>, D:\a\_temp\233a19c1-fa28-450e-8fbe-64037bff1b54.ps1: line 6
+                        at <ScriptBlock>, <No file>: line 1
+PipelineIterationInfo : {}
+
+
