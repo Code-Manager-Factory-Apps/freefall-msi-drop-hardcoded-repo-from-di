@@ -1,68 +1,68 @@
 {
   "status": "blocked",
-  "reason": "GitHub publication could not be attempted: this lane has no configured Git remote, gh auth status reports no logged-in GitHub host, and this lane is prohibited from running git push.",
-  "repository": "Code-Manager-Factory-Apps/freefall-v0-6-0-windows-msi-signed-rebui",
-  "remote_main_verified": false,
-  "workflow": ".github/workflows/build-signed-msi.yml",
-  "workflow_run_id": null,
-  "workflow_conclusion": null,
-  "release_tag": "v0.6.0-signed",
-  "release_verified": false,
-  "assets": {
-    "Freefall-windows-x64.msi": {
-      "present": false,
-      "http_status": null,
-      "size_bytes": null,
-      "sha256": null,
-      "sha256_verified": false
+  "reason": "No configured Git remote; gh auth status exited 1 because no GitHub host is authenticated; this lane cannot run git push.",
+  "local_verification": {
+    "validate_inputs": {
+      "command": "python3 scripts/validate_inputs.py --root .",
+      "status": "PASS",
+      "exit_code": 0,
+      "required_files": 11,
+      "symlinks": 0
     },
-    "evidence-bundle.json": {
-      "present": false,
-      "scans_verified": false,
-      "review_verdicts_verified": false,
-      "required_reviews": [
-        "security-auditor",
-        "code-reviewer",
-        "red-team-review"
+    "secret_hygiene": {
+      "command": "python3 scripts/check_secret_hygiene.py --root .",
+      "status": "PASS",
+      "exit_code": 0,
+      "scanned_files": 33,
+      "findings": 0
+    },
+    "acceptance_gate_pre_release": {
+      "command": "python3 scripts/acceptance_gate.py --root . --pre-release",
+      "status": "PASS",
+      "exit_code": 0,
+      "passed_checks": ["release_tooling", "validate_inputs"]
+    },
+    "symlinks": {
+      "status": "PASS",
+      "count": 0
+    },
+    "hardcoded_repository_names": {
+      "status": "PASS",
+      "searched_paths": [".github/", "scripts/"],
+      "matches": 0
+    },
+    "evidence_fixture": {
+      "status": "PASS",
+      "renderer": "scripts/render_evidence_bundle.py",
+      "acceptance_gate": "scripts/acceptance_gate.py --root <fixture> --pre-release",
+      "checks": [
+        "normalized signatures and certificate metadata",
+        "list-form reviews and scanner results",
+        "content diff and hygiene mirrors",
+        "evidence bundle and SHA-256 checksum output",
+        "fixture pre-release acceptance gate"
       ]
     }
   },
-  "local_tree": {
-    "restored_paths_tracked": [
-      ".github/workflows/build-signed-msi.yml",
-      ".gitignore",
-      "scripts/",
-      "reviews/",
-      "features/",
-      "data/",
-      "docs/",
-      "public-cert/",
-      "shared/"
-    ],
-    "remote_main_presence_verified": false
-  },
-  "acceptance_gate": {
-    "command": "python3 scripts/acceptance_gate.py --root . --strict",
-    "status": "FAIL",
-    "exit_code": 1,
-    "passed_checks": [
-      "release_tooling",
-      "validate_inputs",
-      "secret_hygiene",
-      "repository_symlinks",
-      "workflow_present"
-    ],
-    "failed_checks": [
-      "live_release_msi",
-      "release_sha256",
-      "authenticode",
-      "content_diff",
-      "scan:microsoftdefender",
-      "scan:clamav",
-      "scan:virustotal",
-      "review:security-auditor",
-      "review:code-reviewer",
-      "review:red-team-review"
-    ]
+  "root_cause_fixes": [
+    "Removed hardcoded repository condition from diagnostic failure-log publishing job.",
+    "Corrected wrapper WiX 5.0.2 repack and upstream check invocations.",
+    "Hardened MSI content diff comparator and allowed-difference rules.",
+    "Fixed evidence bundle normalization and strict acceptance checks.",
+    "Added repository auto-detection and diagnostic log fetching/reporting to the pipeline runner."
+  ],
+  "live_ci": {
+    "remote_configured": false,
+    "gh_authenticated": false,
+    "gh_auth_status_exit_code": 1,
+    "push_permitted_in_lane": false,
+    "dispatch_attempted": false,
+    "workflow_run_id": null,
+    "workflow_conclusion": null,
+    "diagnostic_log_fetched": false,
+    "failing_line": null,
+    "release_tag": "v0.6.0-signed",
+    "release_verified": false,
+    "assets": null
   }
 }

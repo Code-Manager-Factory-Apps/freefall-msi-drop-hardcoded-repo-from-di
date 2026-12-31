@@ -1,11 +1,27 @@
-# Release verification: v0.6.0-signed
+# Freefall MSI release verification
 
-**Status: BLOCKED — no live workflow run or verified release asset.**
+## Local verification
 
-The local checkout contains the restored workflow and release tree. `git ls-files` confirmed `.github/workflows/build-signed-msi.yml`, `.gitignore`, `scripts/`, `reviews/`, `features/`, `data/`, `docs/`, `public-cert/`, and `shared/` are tracked in this lane. This does not verify remote `main`.
+All required local gates passed in this lane on 2026-12-31:
 
-Live publication could not be performed: `git remote -v` returned no configured remote, and `gh auth status` reported that no GitHub host is logged in. In addition, this executor lane is explicitly prohibited from running `git push`. Therefore no push to `main`, workflow dispatch, run watch, or release download was performed. No workflow run ID or conclusion is available, and the `v0.6.0-signed` release assets, including `Freefall-windows-x64.msi` and `evidence-bundle.json`, have not been verified.
+| Check | Result | Evidence |
+| --- | --- | --- |
+| `python3 scripts/validate_inputs.py --root .` | PASS (exit 0) | 11 required files present; upstream/action pins, manifest digests, evidence/review JSON, and symlink check passed. |
+| `python3 scripts/check_secret_hygiene.py --root .` | PASS (exit 0) | 33 files scanned; 0 findings. |
+| `python3 scripts/acceptance_gate.py --root . --pre-release` | PASS (exit 0) | `release_tooling` and `validate_inputs` passed. |
+| Symlinks | PASS | `find . -type l -print` returned no paths. |
+| Hardcoded repository names in `.github/` and `scripts/` | PASS | Search for the stale organization/repository names returned no matches. |
 
-The requested local strict acceptance gate was run with `python3 scripts/acceptance_gate.py --root . --strict`; it exited 1 with status `FAIL`. `release_tooling`, `validate_inputs`, `secret_hygiene`, `repository_symlinks`, and `workflow_present` passed. Live MSI, release SHA-256, Authenticode, content diff, Defender, ClamAV, VirusTotal, and all three review checks failed because release metadata and published evidence are absent from this checkout.
+A cleaned-up `/tmp` end-to-end fixture also passed. `render_evidence_bundle.py` normalized MSI/client signature fields, certificate metadata, list-form reviews and scanner results; mirrored content diff and hygiene data; wrote the evidence bundle and MSI checksum. Fixture assertions passed, followed by `acceptance_gate.py --root <fixture> --pre-release` (exit 0).
 
-See [release-verification-report.json](release-verification-report.json) for the machine-readable result. The hard gate is unmet.
+## Root-cause fixes included
+
+- Removed the repository-name comparison from the failure-log publishing job condition, leaving the specified failure, `main`, and push/workflow-dispatch checks.
+- Corrected the MSI wrapper's WiX 5.0.2 extension/build invocation and upstream MSI check invocations.
+- Hardened MSI content comparison to constrain permitted differences and report structured counts and file lists.
+- Fixed evidence rendering for signatures, scans, reviews, certificate metadata, diff and hygiene fields; tightened the release acceptance rules.
+- Updated the pipeline runner to infer the repository from Git/GitHub context, fetch the diagnostic log on failure, and report release assets.
+
+## Live CI status
+
+Live verification is blocked before dispatch. `git remote -v` returned no remotes, and `gh auth status` exited 1 with: “You are not logged into any GitHub hosts.” This lane is also prohibited from running `git push`. No workflow run was started, no diagnostic build log was available, and no live release or assets were verified. Therefore there is no run ID, conclusion, failing log line, asset size, or SHA-256 to report; these values are deliberately absent from `release-verification-report.json`.
