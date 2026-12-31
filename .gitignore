@@ -5,3 +5,11 @@ target/
 __pycache__/
 .dart_tool/
 build/
+out/
+bundle/
+release-assets/
+upstream-freefall/
+*.pfx
+*.p12
+*.key
+.env
